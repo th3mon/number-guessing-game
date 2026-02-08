@@ -1,16 +1,21 @@
 import number_guessing_game as game
+from typing import Callable
 
 
-def make_input(values):
+InputFn = Callable[..., str]
+OutputFn = Callable[[str], None]
+
+
+def make_input(values: list[str]) -> InputFn:
     it = iter(values)
 
-    def input_fn(_prompt=""):
+    def input_fn(*_args, **_kwargs) -> str:
         return next(it)
 
     return input_fn
 
 
-def make_output_collector():
+def make_output_collector() -> tuple[list[str], OutputFn]:
     output: list[str] = []
 
     def output_fn(msg: str) -> None:
