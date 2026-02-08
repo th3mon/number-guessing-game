@@ -28,13 +28,15 @@ def test_get_number_to_guess_from_user_valid():
     input_fn = make_input(["1", "10"])
     output, output_fn = make_output_collector()
 
-    result = game.get_number_to_guess_from_user(
+    number_to_guess, min_val, max_val = game.get_number_to_guess_from_user(
         input_fn=input_fn,
         output_fn=output_fn,
         randint_fn=lambda a, b: 7,
     )
 
-    assert result == (7, 1, 10)
+    assert number_to_guess == 7
+    assert min_val == 1
+    assert max_val == 10
     assert output == []  # no errors printed
 
 
@@ -43,14 +45,16 @@ def test_get_number_to_guess_from_user_retries_on_invalid():
     input_fn = make_input(["abc", "2", "8"])
     output, output_fn = make_output_collector()
 
-    result = game.get_number_to_guess_from_user(
+    number_to_guess, min_val, max_val = game.get_number_to_guess_from_user(
         input_fn=input_fn,
         output_fn=output_fn,
         randint_fn=lambda a, b: 6,
     )
 
     assert game.MESSAGES["invalid"] in output
-    assert result == (6, 2, 8)
+    assert number_to_guess == 6
+    assert min_val == 2
+    assert max_val == 8
 
 
 def test_get_number_to_guess_choice_y():
@@ -58,13 +62,15 @@ def test_get_number_to_guess_choice_y():
     input_fn = make_input(["y", "3", "9"])
     output, output_fn = make_output_collector()
 
-    result = game.get_number_to_guess(
+    number_to_guess, min_val, max_val = game.get_number_to_guess(
         input_fn=input_fn,
         output_fn=output_fn,
         randint_fn=lambda a, b: 4,
     )
 
-    assert result == (4, 3, 9)
+    assert number_to_guess == 4
+    assert min_val == 3
+    assert max_val == 9
     assert game.MESSAGES["invalid_choice"] not in output
 
 
@@ -72,13 +78,15 @@ def test_get_number_to_guess_choice_n_default():
     input_fn = make_input(["n"])
     output, output_fn = make_output_collector()
 
-    result = game.get_number_to_guess(
+    number_to_guess, min_val, max_val = game.get_number_to_guess(
         input_fn=input_fn,
         output_fn=output_fn,
         randint_fn=lambda a, b: 77,
     )
 
-    assert result == (77, 1, 100)
+    assert number_to_guess == 77
+    assert min_val == 1
+    assert max_val == 100
     assert output == []
 
 
@@ -87,14 +95,16 @@ def test_get_number_to_guess_invalid_choice_then_valid():
     input_fn = make_input(["x", "N"])
     output, output_fn = make_output_collector()
 
-    result = game.get_number_to_guess(
+    number_to_guess, min_val, max_val = game.get_number_to_guess(
         input_fn=input_fn,
         output_fn=output_fn,
         randint_fn=lambda a, b: 12,
     )
 
     assert game.MESSAGES["invalid_choice"] in output
-    assert result == (12, 1, 100)
+    assert number_to_guess == 12
+    assert min_val == 1
+    assert max_val == 100
 
 
 def test_game_congratulations_on_first_try():
