@@ -1,4 +1,5 @@
 import random
+from typing import Callable
 
 MESSAGES = {
     "welcome": "Welcome Player in Number Guessing Game!",
@@ -12,57 +13,73 @@ MESSAGES = {
     "congratulations": "Congratulations! You guessed the number.",
 }
 
+InputFn = Callable[[str], str]
+OutputFn = Callable[[str], None]
+RandIntFn = Callable[[int, int], int]
 
-def get_number_to_guess_from_user() -> tuple[int, int, int]:
+
+def get_number_to_guess_from_user(
+    input_fn: InputFn = input,
+    output_fn: OutputFn = print,
+    randint_fn: RandIntFn = random.randint,
+) -> tuple[int, int, int]:
     while True:
         try:
-            min_val = int(input(MESSAGES["min"]))
-            max_val = int(input(MESSAGES["max"]))
+            min_val = int(input_fn(MESSAGES["min"]))
+            max_val = int(input_fn(MESSAGES["max"]))
 
-            return (random.randint(min_val, max_val), min_val, max_val)
-
+            return (randint_fn(min_val, max_val), min_val, max_val)
         except Exception:
-            print(MESSAGES["invalid"])
+            output_fn(MESSAGES["invalid"])
 
 
-def get_number_to_guess() -> tuple[int, int, int]:
+def get_number_to_guess(
+    input_fn: InputFn = input,
+    output_fn: OutputFn = print,
+    randint_fn: RandIntFn = random.randint,
+) -> tuple[int, int, int]:
     while True:
-        choice = input(MESSAGES["range"]).lower()
+        choice = input_fn(MESSAGES["range"]).lower()
 
         if choice == "y":
-            return get_number_to_guess_from_user()
-        elif choice == "n":
-            return (random.randint(1, 100), 1, 100)
-        else:
-            print(MESSAGES["invalid_choice"])
+            return get_number_to_guess_from_user(input_fn, output_fn, randint_fn)
+        if choice == "n":
+            return (randint_fn(1, 100), 1, 100)
+
+        output_fn(MESSAGES["invalid_choice"])
 
 
-def game():
-    print(MESSAGES["welcome"])
+def game(
+    input_fn: InputFn = input,
+    output_fn: OutputFn = print,
+    randint_fn: RandIntFn = random.randint,
+) -> None:
+    output_fn(MESSAGES["welcome"])
     attempts = 5
-    number_to_guess, min_val, max_val = get_number_to_guess()
+    number_to_guess, min_val, max_val = get_number_to_guess(
+        input_fn, output_fn, randint_fn
+    )
 
     while attempts > 0:
         try:
-            guess = int(input(f"Guess number between {min_val} and {max_val}: "))
+            guess = int(input_fn(f"Guess number between {min_val} and {max_val}: "))
 
             if number_to_guess < guess:
-                print(MESSAGES["high"])
+                output_fn(MESSAGES["high"])
                 attempts -= 1
             elif number_to_guess > guess:
-                print(MESSAGES["low"])
+                output_fn(MESSAGES["low"])
                 attempts -= 1
             else:
-                print(MESSAGES["congratulations"])
-                break
+                output_fn(MESSAGES["congratulations"])
+                return
 
-            print(f"\nYou have {attempts} attempts left!")
+            output_fn(f"\nYou have {attempts} attempts left!")
 
         except Exception:
-            print(MESSAGES["invalid"])
+            output_fn(MESSAGES["invalid"])
 
-    if attempts <= 0:
-        print(f"\n\nGame over!\nThe number was {number_to_guess}.")
+    output_fn(f"\n\nGame over!\nThe number was {number_to_guess}.")
 
 
 if __name__ == "__main__":
