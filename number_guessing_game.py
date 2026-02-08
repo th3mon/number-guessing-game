@@ -1,6 +1,6 @@
 import random
 
-messages = {
+MESSAGES = {
     "welcome": "Welcome Player in Number Guessing Game!",
     "range": "Do you want to establish the range of numbers? (y/n) ",
     "invalid_choice": "Invalid choice!",
@@ -16,50 +16,50 @@ messages = {
 def get_number_to_guess_from_user() -> tuple[int, int, int]:
     while True:
         try:
-            min = int(input(messages.get("min")))
-            max = int(input(messages.get("max")))
+            min_val = int(input(MESSAGES["min"]))
+            max_val = int(input(MESSAGES["max"]))
 
-            return (random.randint(min, max), min, max)
+            return (random.randint(min_val, max_val), min_val, max_val)
 
         except Exception:
-            print(messages.get("invalid"))
+            print(MESSAGES["invalid"])
 
 
 def get_number_to_guess() -> tuple[int, int, int]:
     while True:
-        choice = input(messages.get("range")).lower()
+        choice = input(MESSAGES["range"]).lower()
 
         if choice == "y":
             return get_number_to_guess_from_user()
         elif choice == "n":
             return (random.randint(1, 100), 1, 100)
         else:
-            print(messages.get("invalid_choice"))
+            print(MESSAGES["invalid_choice"])
 
 
 def game():
-    print(messages.get("welcome"))
+    print(MESSAGES["welcome"])
     attempts = 5
-    number_to_guess, min, max = get_number_to_guess()
+    number_to_guess, min_val, max_val = get_number_to_guess()
 
     while attempts > 0:
         try:
-            guess = int(input(f"Guess number between {min} and {max}: "))
+            guess = int(input(f"Guess number between {min_val} and {max_val}: "))
 
             if number_to_guess < guess:
-                print(messages.get("high"))
+                print(MESSAGES["high"])
                 attempts -= 1
             elif number_to_guess > guess:
-                print(messages.get("low"))
+                print(MESSAGES["low"])
                 attempts -= 1
             else:
-                print(messages.get("congratulations"))
+                print(MESSAGES["congratulations"])
                 break
 
             print(f"\nYou have {attempts} attempts left!")
 
         except Exception:
-            print(messages.get("invalid"))
+            print(MESSAGES["invalid"])
 
     if attempts <= 0:
         print(f"\n\nGame over!\nThe number was {number_to_guess}.")
