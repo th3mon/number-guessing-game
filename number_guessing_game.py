@@ -13,6 +13,7 @@ messages = {
 }
 
 print(messages.get("welcome"))
+attempts = 5
 
 
 def get_number_to_guess_from_user() -> tuple[int, int, int]:
@@ -42,21 +43,28 @@ def get_number_to_guess() -> tuple[int, int, int]:
 number_to_guess, min, max = get_number_to_guess()
 
 
-def game():
-    while True:
+def game(attempts):
+    while attempts > 0:
         try:
             guess = int(input(f"Guess number between {min} and {max}: "))
 
             if number_to_guess < guess:
                 print(messages.get("high"))
+                attempts -= 1
             elif number_to_guess > guess:
                 print(messages.get("low"))
+                attempts -= 1
             else:
                 print(messages.get("congratulations"))
                 break
 
+            print(f"\nYou have {attempts} attempts left!")
+
         except Exception:
             print(messages.get("invalid"))
 
+    if attempts <= 0:
+        print(f"\n\nGame over!\nThe number was {number_to_guess}.")
 
-game()
+
+game(attempts)
